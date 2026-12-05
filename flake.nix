@@ -1,9 +1,14 @@
 {
-  description = "mruby built via Nix (GitHub fetch + build_config skeleton)";
+  description = "mruby built via Nix (git+https input with submodules + build_config skeleton)";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
-  outputs = { self, nixpkgs }:
+  inputs.mruby-src = {
+    url = "git+https://github.com/mruby/mruby?ref=refs/tags/3.4.0&submodules=1";
+    flake = false;
+  };
+
+  outputs = { self, nixpkgs, mruby-src }:
     let
       systems = [ "x86_64-linux" "aarch64-linux" ];
       forAllSystems = f: nixpkgs.lib.genAttrs systems (system: f system);
@@ -14,15 +19,9 @@
         in {
           mruby = pkgs.stdenv.mkDerivation {
             pname = "mruby";
-            version = "3.4.0-unstable";
+            version = "3.4.0";
 
-            src = pkgs.fetchFromGitHub {
-              owner = "mruby";
-              repo = "mruby";
-              rev = "3.4.0";
-              hash = "sha256-PfiOcp65nnlLRFObdi43dII5MC4rYLO8oVw+3uEbIMg=";
-              fetchSubmodules = true;
-            };
+            src = pkgs.lib.cleanSource mruby-src;
 
             nativeBuildInputs = with pkgs; [
               ruby

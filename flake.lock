@@ -1,5 +1,24 @@
 {
   "nodes": {
+    "mruby-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1745122102,
+        "narHash": "sha256-Mp61T1TfC3uHex7iMi7CXWQPbUqBEvg/KmSqdnZuiA8=",
+        "ref": "refs/tags/3.4.0",
+        "rev": "a309524d0bc90eef077a24634db2495a6f68e318",
+        "revCount": 16721,
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/mruby/mruby"
+      },
+      "original": {
+        "ref": "refs/tags/3.4.0",
+        "submodules": true,
+        "type": "git",
+        "url": "https://github.com/mruby/mruby"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796087880,
@@ -18,6 +37,7 @@
     },
     "root": {
       "inputs": {
+        "mruby-src": "mruby-src",
         "nixpkgs": "nixpkgs"
       }
     }
