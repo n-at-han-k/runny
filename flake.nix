@@ -85,5 +85,21 @@
 
           default = self.packages.${system}.mruby;
         });
+
+      checks = forAllSystems (system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+          mrubyPkg = self.packages.${system}.mruby;
+        in {
+          runny-version = pkgs.runCommand "runny-version-check" { } ''
+            "${mrubyPkg}/bin/mruby" -e 'raise "bad version" unless Runny::VERSION == "0.0.0-scaffold"'
+            touch "$out"
+          '';
+          runny-serve-stub = pkgs.runCommand "runny-serve-stub-check" { } ''
+            output="$("${mrubyPkg}/bin/mruby" -e 'Runny.serve(port: 1234) { :ok }')"
+            echo "$output" | grep -q "Runny.serve] scaffold" || (echo "unexpected output: $output" >&2; exit 1)
+            touch "$out"
+          '';
+        });
     };
 }
