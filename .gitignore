@@ -4,3 +4,4 @@ lib/deps/
 src/bundle.rb
 # Transpiler output written beside the fixtures
 test/cases/**/*.gob.out
+result

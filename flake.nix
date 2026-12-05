@@ -37,15 +37,10 @@
             '';
 
             postPatch = ''
-              cat > build_config/nix.rb <<'EOF'
-              MRuby::Build.new do |conf|
-                # Nix skeleton build config
-                conf.toolchain
-                conf.gembox 'default'
-                conf.enable_test
-                # conf.cc { |cc| cc.flags << '-O2' }
-              end
-              EOF
+              # Copy real scaffold files from the flake repo into the fetched mruby source
+              cp ${./build_config/nix.rb} build_config/nix.rb
+              mkdir -p mrbgems/mruby-hello
+              cp -r ${./mrbgems/mruby-hello}/. mrbgems/mruby-hello/
             '';
 
             buildPhase = ''
@@ -81,7 +76,7 @@
             '';
 
             meta = with pkgs.lib; {
-              description = "mruby (lightweight Ruby) built via Nix with skeleton build_config";
+              description = "mruby (lightweight Ruby) built via Nix with scaffolded build_config and mrbgem";
               homepage = "https://mruby.org";
               license = licenses.mit;
               platforms = platforms.unix;
