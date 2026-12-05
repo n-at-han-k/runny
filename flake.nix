@@ -41,6 +41,11 @@
               cp ${./build_config/runny.rb} build_config/runny.rb
               mkdir -p mrbgems/mruby-runny
               cp -r ${./mrbgems/mruby-runny}/. mrbgems/mruby-runny/
+              mkdir -p mrbgems/mruby-chronic
+              cp -r ${./mrbgems/mruby-chronic}/. mrbgems/mruby-chronic/
+              mkdir -p mrbgems/mruby-regexp-pcre
+              cp -r ${./mrbgems/mruby-regexp-pcre}/. mrbgems/mruby-regexp-pcre/
+              chmod -R u+w mrbgems/mruby-runny mrbgems/mruby-chronic mrbgems/mruby-regexp-pcre
             '';
 
             buildPhase = ''
@@ -100,6 +105,63 @@
             echo "$output" | grep -q "Runny.serve] scaffold" || (echo "unexpected output: $output" >&2; exit 1)
             touch "$out"
           '';
+          runny-cron = pkgs.runCommand "runny-cron-check" { } ''
+            "${mrubyPkg}/bin/mruby" -e '
+              # Bun.cron.parse-like
+              t = Runny.cron.parse("*/15 * * * *", Time.local(2026, 1, 1, 0, 0, 0))
+              raise "parse failed" unless t
+              raise "minute wrong: #{t.min}" unless t.min == 15
+              raise "hour wrong: #{t.hour}" unless t.hour == 0
+
+              # schedule a job (Bun.cron-like)
+              ran = 0
+              job = Runny.cron("* * * * *") { ran += 1 }
+              raise "no job" unless job
+              raise "wrong cron" unless job.cron == "* * * * *"
+              raise "should be running" unless job.running?
+              job.stop
+              raise "should be stopped" if job.running?
+
+              # tick fires when due
+              job2 = Runny.cron("* * * * *") { ran += 10 }
+              # force due by setting next_fire_at via fire path: tick with future time
+              due = job2.next_fire_at
+              raise "no next_fire_at" unless due
+              job2.tick(due)
+              raise "did not fire" unless ran == 10
+
+              # natural language via Chronic
+              parsed = Chronic.parse("tomorrow at 5pm")
+              raise "Chronic.parse failed" unless parsed
+
+              # schedule natural language (one-shot)
+              nran = 0
+              njob = Runny.cron("tomorrow at noon") { nran += 1 }
+              raise "natural job missing" unless njob
+              raise "natural next missing" unless njob.next_fire_at
+
+              puts "ok"
+            ' > "$TMPDIR/out.txt"
+            grep -q "ok" "$TMPDIR/out.txt"
+            touch "$out"
+          '';
+        });
+
+      devShells = forAllSystems (system:
+        let
+          pkgs = import nixpkgs { inherit system; };
+        in {
+          default = pkgs.mkShell {
+            packages = with pkgs; [
+              ruby
+              rake
+              bison
+              gperf
+              git
+              pkg-config
+              ascii-image-converter
+            ];
+          };
         });
     };
 }

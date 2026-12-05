@@ -5,11 +5,15 @@ MRuby::Build.new do |conf|
   # Start from default toolchain/gembox, then trim/add as needed.
   conf.gembox 'default'
 
-  # Core networking-related gems are often in default or added explicitly.
-  # Uncomment/add depending on what your gembox provides:
-  # conf.gem core: 'mruby-io'
-  # conf.gem core: 'mruby-socket'
-  # conf.gem core: 'mruby-pack'
+  # Core gems that Runny.cron relies on
+  conf.gem core: 'mruby-time'
+  conf.gem core: 'mruby-sprintf'
+
+  # Regexp engine (required by Chronic)
+  conf.gem core: 'mruby-regexp-pcre'
+
+  # Vendored Chronic (natural language date/time parsing)
+  conf.gem core: 'mruby-chronic'
 
   # Your bundled Runny APIs
   conf.gem core: 'mruby-runny'
