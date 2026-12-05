@@ -18,8 +18,8 @@
           pkgs = import nixpkgs { inherit system; };
         in {
           mruby = pkgs.stdenv.mkDerivation {
-            pname = "mruby";
-            version = "3.4.0";
+            pname = "runny-mruby";
+            version = "0.0.0-scaffold";
 
             src = pkgs.lib.cleanSource mruby-src;
 
@@ -38,14 +38,14 @@
 
             postPatch = ''
               # Copy real scaffold files from the flake repo into the fetched mruby source
-              cp ${./build_config/nix.rb} build_config/nix.rb
-              mkdir -p mrbgems/mruby-hello
-              cp -r ${./mrbgems/mruby-hello}/. mrbgems/mruby-hello/
+              cp ${./build_config/runny.rb} build_config/runny.rb
+              mkdir -p mrbgems/mruby-runny
+              cp -r ${./mrbgems/mruby-runny}/. mrbgems/mruby-runny/
             '';
 
             buildPhase = ''
               runHook preBuild
-              export MRUBY_CONFIG=nix
+              export MRUBY_CONFIG=runny
               export LD="$CC"
               export HOME="$TMPDIR"
               rake -j"$NIX_BUILD_CORES"
@@ -76,8 +76,8 @@
             '';
 
             meta = with pkgs.lib; {
-              description = "mruby (lightweight Ruby) built via Nix with scaffolded build_config and mrbgem";
-              homepage = "https://mruby.org";
+              description = "Runny (custom mruby) built via Nix with scaffolded Runny APIs";
+              homepage = "https://example.invalid/runny";
               license = licenses.mit;
               platforms = platforms.unix;
             };
