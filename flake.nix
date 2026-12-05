@@ -19,9 +19,9 @@
             src = pkgs.fetchFromGitHub {
               owner = "mruby";
               repo = "mruby";
-              rev = "master"; # or a tag/commit
-              hash = "sha256-REPLACE_ME="; # fill via nix build error
-              fetchSubmodules = true; # important (prism)
+              rev = "3.4.0";
+              hash = "sha256-PfiOcp65nnlLRFObdi43dII5MC4rYLO8oVw+3uEbIMg=";
+              fetchSubmodules = true;
             };
 
             nativeBuildInputs = with pkgs; [
