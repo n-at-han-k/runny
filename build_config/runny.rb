@@ -8,6 +8,8 @@ MRuby::Build.new do |conf|
   # Core gems that Runny.cron relies on
   conf.gem core: 'mruby-time'
   conf.gem core: 'mruby-sprintf'
+  conf.gem core: 'mruby-catch'
+  conf.gem core: 'mruby-enumerator'
 
   # Regexp engine (required by Chronic)
   conf.gem core: 'mruby-regexp-pcre'

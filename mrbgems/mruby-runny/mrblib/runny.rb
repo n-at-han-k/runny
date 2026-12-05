@@ -366,7 +366,7 @@ module Runny
         raise ArgumentError, "Runny.cron requires a block handler" unless block_given?
         t = nil
         begin
-          t = Chronic.parse(text.to_s, :context => :future) if defined?(::Chronic)
+          t = Chronic.parse(text.to_s, :context => :future) if Object.const_defined?(:Chronic)
         rescue Exception
           t = nil
         end

@@ -14,6 +14,8 @@ unless Object.const_defined?(:Date)
     end
 
     attr_reader :year, :month, :day
+    alias mday day
+    alias mon month
 
     def initialize(year, month = 1, day = 1)
       @year = year
@@ -41,6 +43,45 @@ unless Object.const_defined?(:Date)
 
     def ==(other)
       other.is_a?(Date) && other.year == @year && other.month == @month && other.day == @day
+    end
+
+    def +(days)
+      t = ::Time.local(@year, @month, @day, 0, 0, 0) + days.to_i * 86400
+      Date.new(t.year, t.month, t.day)
+    end
+
+    def -(other)
+      if other.is_a?(Date)
+        ((::Time.local(@year, @month, @day) - ::Time.local(other.year, other.month, other.day)) / 86400).to_i
+      else
+        self + (-other.to_i)
+      end
+    end
+
+    def <=>(other)
+      return nil unless other.is_a?(Date)
+      [@year, @month, @day] <=> [other.year, other.month, other.day]
+    end
+
+    def <(other); (self <=> other) == -1; end
+    def >(other); (self <=> other) == 1; end
+    def <=(other); (self <=> other) != 1; end
+    def >=(other); (self <=> other) != -1; end
+
+    def to_time
+      ::Time.local(@year, @month, @day, 0, 0, 0)
+    end
+
+    def to_s
+      format("%04d-%02d-%02d", @year, @month, @day)
+    end
+
+    def succ
+      self + 1
+    end
+
+    def next
+      succ
     end
   end
 end
