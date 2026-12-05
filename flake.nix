@@ -51,6 +51,8 @@
             buildPhase = ''
               runHook preBuild
               export MRUBY_CONFIG=nix
+              export LD="$CC"
+              export HOME="$TMPDIR"
               rake -j"$NIX_BUILD_CORES"
               runHook postBuild
             '';
